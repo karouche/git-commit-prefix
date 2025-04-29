@@ -27,7 +27,7 @@ Git Commit Prefix is an IntelliJ IDEA plugin that automatically extracts JIRA-st
 
 ### Manual Installation
 
-1. Download the latest release from the [Releases page](https://github.com/yourusername/git-commit-prefix/releases)
+1. Download the latest release from the [Releases page](https://github.com/karouche/git-commit-prefix/releases)
 2. Open IntelliJ IDEA
 3. Go to Settings/Preferences → Plugins
 4. Click the gear icon and select "Install Plugin from Disk..."
