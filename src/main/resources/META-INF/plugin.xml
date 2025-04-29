@@ -1,0 +1,22 @@
+<!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
+<idea-plugin>
+    <id>com.search.fnac.plugins.git-commit-prefix</id>
+
+    <name>Git Commit Prefix</name>
+
+    <vendor email="support@yourcompany.com" url="https://github.com/karouche">karouche</vendor>
+
+    <description><![CDATA[
+        Automatically adds a JIRA-style issue prefix (like SEA-9025) to commit messages based on the branch name.<br>
+        <p>For example, if your branch is named <code>feature/SEA-9025-my-development-branch</code>,
+        the commit message will be prefixed with <code>SEA-9025: </code>.</p>
+  ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>Git4Idea</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.search.fnac.plugins.CommitPrefixSettings"/>
+        <checkinHandlerFactory implementation="com.search.fnac.plugins.CommitPrefixProvider"/>
+    </extensions>
+</idea-plugin>
