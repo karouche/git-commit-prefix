@@ -11,14 +11,15 @@ import com.intellij.openapi.vcs.checkin.CheckinHandlerFactory;
 import com.intellij.openapi.vcs.ui.RefreshableOnComponent;
 import git4idea.repo.GitRepository;
 import git4idea.repo.GitRepositoryManager;
-import org.jetbrains.annotations.NotNull;
-
-import javax.swing.*;
-import java.awt.*;
+import java.awt.BorderLayout;
 import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.swing.JCheckBox;
+import javax.swing.JComponent;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
+import org.jetbrains.annotations.NotNull;
 
 public class CommitPrefixProvider extends CheckinHandlerFactory {
     private static final Logger LOG = Logger.getInstance(CommitPrefixProvider.class);
@@ -43,7 +44,7 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
             // Then apply prefix if enabled and user hasn't explicitly kept a different prefix
             SwingUtilities.invokeLater(() -> {
                 if (!userExplicitlyKeptDifferentPrefix) {
-                    prefixCommitMessage(commitPanel);
+                    prefixCommitMessage(commitPanel);                    
                 }
             });
         }
@@ -53,28 +54,25 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
             public RefreshableOnComponent getBeforeCheckinConfigurationPanel() {
                 return new RefreshableOnComponent() {
                     private final JCheckBox checkBox = new JCheckBox("Add Git commit prefix", settings.isPrefixEnabled);
-                    
+
                     {
                         // Add an item listener to immediately apply prefix when checkbox is checked
-                        checkBox.addItemListener(new ItemListener() {
-                            @Override
-                            public void itemStateChanged(ItemEvent e) {
-                                if (e.getStateChange() == ItemEvent.SELECTED) {
-                                    // Reset the flag when checkbox is checked
-                                    userExplicitlyKeptDifferentPrefix = false;
-                                    
-                                    String commitMessage = commitPanel.getCommitMessage();
-                                    if (commitMessage == null || commitMessage.trim().isEmpty()) {
-                                        prefixCommitMessage(commitPanel);
-                                    } else {
-                                        // If there's already a message, validate it
-                                        validateAndFixCommitMessage(commitPanel);
-                                    }
+                        checkBox.addItemListener(e -> {
+                            if (e.getStateChange() == ItemEvent.SELECTED) {
+                                // Reset the flag when checkbox is checked
+                                userExplicitlyKeptDifferentPrefix = false;
+
+                                String commitMessage = commitPanel.getCommitMessage();
+                                if (commitMessage == null || commitMessage.trim().isEmpty()) {
+                                    prefixCommitMessage(commitPanel);
+                                } else {
+                                    // If there's already a message, validate it
+                                    validateAndFixCommitMessage(commitPanel);
                                 }
                             }
                         });
                     }
-                    
+
                     @Override
                     public JComponent getComponent() {
                         JPanel panel = new JPanel(new BorderLayout());
@@ -107,13 +105,8 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
             
             @Override
             public ReturnResult beforeCheckin() {
-                // Apply prefix right before commit if it's enabled AND user hasn't explicitly kept a different prefix
-                if (settings.isPrefixEnabled && !userExplicitlyKeptDifferentPrefix) {
-                    // Validate again just in case the message changed
-                    if (!validateAndFixCommitMessage(commitPanel)) {
-                        // Only apply prefix if validation didn't find a different prefix that the user wanted to keep
-                        prefixCommitMessage(commitPanel);
-                    }
+                if (settings.isPrefixEnabled && !userExplicitlyKeptDifferentPrefix && !validateAndFixCommitMessage(commitPanel)) {
+                     prefixCommitMessage(commitPanel);
                 }
                 return ReturnResult.COMMIT;
             }
@@ -133,11 +126,9 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
             }
             
             // Get current repository
-            GitRepository repository = null;
-            for (GitRepository repo : repositoryManager.getRepositories()) {
-                repository = repo;
-                break;
-            }
+            GitRepository repository = repositoryManager.getRepositories().stream()
+                .findFirst()
+                .orElse(null);
             
             if (repository == null) {
                 LOG.info("No Git repository found");
@@ -164,7 +155,7 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
                 LOG.info("Current commit message: " + commitMessage);
                 
                 // Only add prefix if not already present
-                if (commitMessage == null || commitMessage.trim().isEmpty() || !commitMessage.contains(prefix)) {
+                if (commitMessage == null || commitMessage.trim().isEmpty()) {
                     String newMessage = prefix + ": " + (commitMessage != null ? commitMessage : "");
                     LOG.info("Setting new commit message: " + newMessage);
                     commitPanel.setCommitMessage(newMessage);
@@ -182,17 +173,10 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
         try {
             Project project = commitPanel.getProject();
             GitRepositoryManager repositoryManager = GitRepositoryManager.getInstance(project);
-            
-            if (repositoryManager == null) {
-                return false;
-            }
-            
-            // Get current repository
-            GitRepository repository = null;
-            for (GitRepository repo : repositoryManager.getRepositories()) {
-                repository = repo;
-                break;
-            }
+
+            GitRepository repository = repositoryManager.getRepositories().stream()
+                .findFirst()
+                .orElse(null);
             
             if (repository == null) {
                 return false;
