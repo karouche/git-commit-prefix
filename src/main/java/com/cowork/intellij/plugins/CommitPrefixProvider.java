@@ -1,4 +1,4 @@
-package com.search.fnac.plugins;
+package com.cowork.intellij.plugins;
 
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.project.Project;
@@ -34,7 +34,7 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
         userExplicitlyKeptDifferentPrefix = false;
         
         // Get settings from persistent storage
-        CommitPrefixSettings settings = CommitPrefixSettings.getInstance();
+        com.cowork.intellij.plugins.CommitPrefixSettings settings = com.cowork.intellij.plugins.CommitPrefixSettings.getInstance();
         
         // Only validate and fix commit message if prefix feature is enabled
         if (settings.isPrefixEnabled) {

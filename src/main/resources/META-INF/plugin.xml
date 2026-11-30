@@ -1,6 +1,6 @@
 <!-- Plugin Configuration File. Read more: https://plugins.jetbrains.com/docs/intellij/plugin-configuration-file.html -->
 <idea-plugin>
-    <id>com.search.fnac.plugins.git-commit-prefix</id>
+    <id>com.cowork.intellij.plugins.git-commit-prefix</id>
 
     <name>Git Commit Prefix</name>
 
@@ -16,7 +16,7 @@
     <depends>Git4Idea</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <applicationService serviceImplementation="com.search.fnac.plugins.CommitPrefixSettings"/>
-        <checkinHandlerFactory implementation="com.search.fnac.plugins.CommitPrefixProvider"/>
+        <applicationService serviceImplementation="com.cowork.intellij.plugins.CommitPrefixSettings"/>
+        <checkinHandlerFactory implementation="com.cowork.intellij.plugins.CommitPrefixProvider"/>
     </extensions>
 </idea-plugin>

@@ -1,4 +1,4 @@
-package com.search.fnac.plugins;
+package com.cowork.intellij.plugins;
 
 import com.intellij.openapi.components.*;
 import com.intellij.util.xmlb.XmlSerializerUtil;
