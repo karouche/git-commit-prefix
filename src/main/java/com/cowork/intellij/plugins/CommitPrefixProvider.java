@@ -119,12 +119,7 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
             LOG.info("Attempting to prefix commit message");
             Project project = commitPanel.getProject();
             GitRepositoryManager repositoryManager = GitRepositoryManager.getInstance(project);
-            
-            if (repositoryManager == null) {
-                LOG.info("GitRepositoryManager is null");
-                return;
-            }
-            
+
             // Get current repository
             GitRepository repository = repositoryManager.getRepositories().stream()
                 .findFirst()
@@ -155,8 +150,8 @@ public class CommitPrefixProvider extends CheckinHandlerFactory {
                 LOG.info("Current commit message: " + commitMessage);
                 
                 // Only add prefix if not already present
-                if (commitMessage == null || commitMessage.trim().isEmpty()) {
-                    String newMessage = prefix + ": " + (commitMessage != null ? commitMessage : "");
+                if (commitMessage.trim().isEmpty()) {
+                    String newMessage = prefix + ": " + commitMessage;
                     LOG.info("Setting new commit message: " + newMessage);
                     commitPanel.setCommitMessage(newMessage);
                 }

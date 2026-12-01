@@ -1,6 +1,6 @@
 plugins {
     id("java")
-    id("org.jetbrains.intellij") version "1.17.3"
+    id("org.jetbrains.intellij.platform") version "2.9.0"
 }
 
 group = "com.cowork.intellij.plugins"
@@ -8,22 +8,30 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
-}
-
-// Configure Gradle IntelliJ Plugin
-// Read more: https://plugins.jetbrains.com/docs/intellij/tools-gradle-intellij-plugin.html
-intellij {
-    version.set("2024.1.7") // Updated to your current IntelliJ version
-    type.set("IC") // Target IDE Platform
-
-    // The bundled Git plugin in IntelliJ is included by default
-    // Instead of specifying it as a plugin dependency, we need to include it in the module dependencies
-    plugins.set(listOf("Git4Idea")) // Remove git4idea from here
+    intellijPlatform {
+        defaultRepositories()
+    }
 }
 
 dependencies {
-    // This ensures the Git plugin classes are available during compilation
-    compileOnly(files("${System.getProperty("idea.home")}/plugins/git4idea/lib/git4idea.jar"))
+    intellijPlatform {
+        intellijIdeaCommunity("2024.2.6")
+        bundledPlugin("Git4Idea")
+    }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+intellijPlatform {
+    pluginConfiguration {
+        ideaVersion {
+            sinceBuild.set("242")
+            untilBuild.set("243.*")
+        }
+    }
 }
 
 tasks {
@@ -35,15 +43,8 @@ tasks {
             maxHeapSize = "2g"
     }
 
-    // Set the JVM compatibility versions
     withType<JavaCompile> {
-        sourceCompatibility = "17"
-        targetCompatibility = "17"
-    }
-    
-    patchPluginXml {
-        sinceBuild.set("241") // Updated to match 2024.1.x
-        untilBuild.set("241.*") // Limiting to 2024.1.x versions
+        options.release.set(21)
     }
 
     signPlugin {
